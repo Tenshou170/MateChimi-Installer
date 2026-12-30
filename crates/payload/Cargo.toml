@@ -1,0 +1,13 @@
+[package]
+name = "matechimi_payload"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lib]
+name = "matechimi_payload"
+crate-type = ["cdylib"]
+
+[target.'cfg(windows)'.dependencies]
+windows.workspace = true

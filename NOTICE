@@ -1,0 +1,43 @@
+MateChimi Installer
+Copyright (C) 2026 Tenshou170 and contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, version 3 of the License (AGPL-3.0-only).
+
+This clean-slate installer is built exclusively for MateChimi
+(https://github.com/Tenshou170/MateChimi) and integrates or draws design
+inspiration from the following projects:
+
+- MateChimi (GPL-3.0)
+  https://github.com/Tenshou170/MateChimi
+  Target mod binary, branding, locale set, and self-updater CLI contract.
+
+- Senbei (AGPL-3.0-only)
+  https://github.com/Tenshou170/Senbei
+  Static unpacker engine (senbei-engine, senbei-io, senbei-metadata) used for
+  optional DMM static unpacking. Upstream: https://github.com/Momoko-Ayase/Senbei
+
+- GateJumper (MIT)
+  https://github.com/HachiFridge/GateJumper
+  Runtime early-bird APC injection, UnityMain entry-point redirect, Wine
+  re-entrancy guard, and DMM carrier-process interception design.
+
+- ReDive (AGPL-3.0-only)
+  https://github.com/HachiFridge/ReDive
+  Static X.old backup/restore workflow, 6-API filesystem verification masking,
+  and external plugin-directory loading design.
+
+- egui-material3 (MIT OR Apache-2.0)
+  https://github.com/Tenshou170/egui-material3
+  Material Design 3 UI components for egui/eframe.
+
+- MinHook (BSD-2-Clause)
+  https://github.com/TsudaKageyu/minhook
+  x86/x64 API hooking library used by dmm-bridge.
+
+Historical references (not bundled or linked):
+- FunnyHoney (LeadRDRK) — https://gitlab.com/LeadRDRK/FunnyHoney
+- Cellar (Hachimi-Hachimi) — https://github.com/Hachimi-Hachimi/Cellar
+- umahide (Fernsicles) — https://github.com/Fernsicles/umahide
+- Hachimi-Installer (MIT, LeadRDRK / teiosteppa)

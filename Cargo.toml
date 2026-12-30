@@ -1,0 +1,55 @@
+[workspace]
+members = [
+    "crates/installer",
+    "crates/launcher",
+    "crates/payload",
+    "crates/dmm-bridge",
+]
+default-members = ["crates/installer"]
+resolver = "2"
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+authors = ["Tenshou170 and contributors"]
+
+[workspace.dependencies]
+blake3 = "1.8"
+eframe = { version = "0.33", default-features = false, features = ["default_fonts", "glow"] }
+egui = "0.33"
+egui-material3 = { git = "https://github.com/Tenshou170/egui-material3", rev = "497c80413553dc8adacf3d858ecd9c48e9950f47" }
+image = { version = "0.25", default-features = false, features = ["png"] }
+material-colors = "0.4"
+minhook = "0.5"
+pelite = "0.10"
+senbei-engine = { git = "https://github.com/Tenshou170/Senbei", rev = "c1e4826cf7d2dadf2c347fb437581a04bc78ad2a" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+steamlocate = "2.0"
+ureq = { version = "3.1", default-features = false, features = ["rustls", "json"] }
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Environment",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+] }
+zstd = "0.13"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -1,0 +1,14 @@
+[package]
+name = "matechimi_dmm_bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lib]
+name = "matechimi_dmm_bridge"
+crate-type = ["cdylib"]
+
+[target.'cfg(windows)'.dependencies]
+minhook.workspace = true
+windows.workspace = true

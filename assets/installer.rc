@@ -1,0 +1,25 @@
+1 ICON ICON_PATH
+1 24 MANIFEST_PATH
+
+1 VERSIONINFO
+FILEVERSION VERSION_INFO_VER
+PRODUCTVERSION VERSION_INFO_VER
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "MateChimi Installer"
+      VALUE "FileVersion", VERSION_INFO_STR
+      VALUE "InternalName", "hachimi_installer"
+      VALUE "OriginalFilename", "hachimi_installer.exe"
+      VALUE "ProductName", "MateChimi Installer"
+      VALUE "ProductVersion", VERSION_INFO_STR
+      VALUE "LegalCopyright", "Copyright (C) 2026 Tenshou170 and contributors"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 0x04B0
+  END
+END
