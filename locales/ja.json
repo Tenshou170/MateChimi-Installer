@@ -40,5 +40,14 @@
   "msg.uninstall_ok": "アンインストールが完了しました。",
   "msg.game_running": "続行する前にゲームを終了してください。",
   "msg.no_game_dir": "ゲームフォルダが選択・検出されていません。",
-  "msg.legacy_cleaned": "旧 Cellar/FunnyHoney/DotLocal ファイルを削除しました。"
+  "msg.legacy_cleaned": "旧 Cellar/FunnyHoney/DotLocal ファイルを削除しました。",
+  "status.checking_release": "最新リリースを確認中...",
+  "status.latest_release": "最新: {version}",
+  "status.offline_error": "オフライン ({error})",
+  "status.installing": "インストール中...",
+  "status.uninstalling": "アンインストール中...",
+  "label.embedded": "同梱: {version}",
+  "label.configure_launch": "ランチャー / ショートカットを自動設定",
+  "label.remove_data": "アンインストール時に hachimi/ データフォルダを削除",
+  "label.wrapper": "ラッパー: {path}"
 }

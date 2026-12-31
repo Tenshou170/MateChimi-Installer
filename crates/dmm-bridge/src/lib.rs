@@ -20,16 +20,18 @@ mod win {
     use std::path::{Path, PathBuf};
     use std::sync::OnceLock;
     use std::sync::atomic::{AtomicUsize, Ordering};
-    use windows::Win32::Foundation::{HANDLE, HMODULE};
+    use windows::Win32::Foundation::{CloseHandle, HANDLE, HMODULE};
     use windows::Win32::System::Diagnostics::Debug::WriteProcessMemory;
     use windows::Win32::System::LibraryLoader::{
-        GetModuleFileNameW, GetModuleHandleW, GetProcAddress, LoadLibraryW,
+        DisableThreadLibraryCalls, GetModuleFileNameW, GetModuleHandleW, GetProcAddress,
+        LoadLibraryW,
     };
     use windows::Win32::System::Memory::{
         MEM_COMMIT, MEM_RELEASE, MEM_RESERVE, PAGE_READWRITE, VirtualAllocEx, VirtualFreeEx,
     };
     use windows::Win32::System::Threading::{
-        CREATE_SUSPENDED, PROCESS_INFORMATION, QueueUserAPC, ResumeThread, STARTUPINFOW,
+        CREATE_SUSPENDED, CreateThread, PROCESS_INFORMATION, QueueUserAPC, ResumeThread,
+        STARTUPINFOW, THREAD_CREATION_FLAGS,
     };
     use windows::Win32::UI::Shell::SHELLEXECUTEINFOW;
     use windows::core::{BOOL, PCSTR, PCWSTR, PWSTR, s, w};
@@ -636,6 +638,29 @@ mod win {
             let _ = MinHook::enable_all_hooks();
         }
     }
+
+    unsafe extern "system" fn init_thread(param: *mut c_void) -> u32 {
+        unsafe { init(HMODULE(param)) };
+        0
+    }
+
+    /// Spawns initialization outside the `DllMain` loader lock to avoid
+    /// deadlocks during file I/O, `LoadLibraryW`, and MinHook patching.
+    pub unsafe fn schedule_init(hmodule: HMODULE) {
+        unsafe {
+            let _ = DisableThreadLibraryCalls(hmodule);
+            if let Ok(thread) = CreateThread(
+                None,
+                0,
+                Some(init_thread),
+                Some(hmodule.0),
+                THREAD_CREATION_FLAGS(0),
+                None,
+            ) {
+                let _ = CloseHandle(thread);
+            }
+        }
+    }
 }
 
 #[cfg(target_os = "windows")]
@@ -648,7 +673,7 @@ pub extern "system" fn DllMain(
     const DLL_PROCESS_ATTACH: u32 = 1;
     if call_reason == DLL_PROCESS_ATTACH {
         unsafe {
-            win::init(hmodule);
+            win::schedule_init(hmodule);
         }
     }
     windows::core::BOOL(1)

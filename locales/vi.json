@@ -40,5 +40,14 @@
   "msg.uninstall_ok": "Gỡ cài đặt hoàn tất.",
   "msg.game_running": "Vui lòng đóng game trước khi tiếp tục.",
   "msg.no_game_dir": "Chưa chọn hoặc không tìm thấy thư mục game.",
-  "msg.legacy_cleaned": "Đã dọn dẹp tệp Cellar/FunnyHoney/DotLocal cũ."
+  "msg.legacy_cleaned": "Đã dọn dẹp tệp Cellar/FunnyHoney/DotLocal cũ.",
+  "status.checking_release": "Đang kiểm tra bản phát hành mới nhất...",
+  "status.latest_release": "Mới nhất: {version}",
+  "status.offline_error": "Ngoại tuyến ({error})",
+  "status.installing": "Đang cài đặt...",
+  "status.uninstalling": "Đang gỡ cài đặt...",
+  "label.embedded": "Tích hợp: {version}",
+  "label.configure_launch": "Tự động cấu hình trình khởi chạy / lối tắt",
+  "label.remove_data": "Xóa thư mục dữ liệu hachimi/ khi gỡ cài đặt",
+  "label.wrapper": "Wrapper: {path}"
 }

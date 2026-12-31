@@ -40,5 +40,14 @@
   "msg.uninstall_ok": "Desinstalación completada con éxito.",
   "msg.game_running": "Cierra el juego antes de continuar.",
   "msg.no_game_dir": "No se seleccionó ni detectó la carpeta del juego.",
-  "msg.legacy_cleaned": "Se eliminaron archivos heredados de Cellar/FunnyHoney/DotLocal."
+  "msg.legacy_cleaned": "Se eliminaron archivos heredados de Cellar/FunnyHoney/DotLocal.",
+  "status.checking_release": "Comprobando última versión...",
+  "status.latest_release": "Última: {version}",
+  "status.offline_error": "Sin conexión ({error})",
+  "status.installing": "Instalando...",
+  "status.uninstalling": "Desinstalando...",
+  "label.embedded": "Integrada: {version}",
+  "label.configure_launch": "Configurar lanzador / accesos directos automáticamente",
+  "label.remove_data": "Eliminar la carpeta de datos hachimi/ al desinstalar",
+  "label.wrapper": "Script contenedor: {path}"
 }

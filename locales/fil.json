@@ -40,5 +40,14 @@
   "msg.uninstall_ok": "Matagumpay ang pag-uninstall.",
   "msg.game_running": "Isara muna ang laro bago magpatuloy.",
   "msg.no_game_dir": "Walang napili o nakitang folder ng laro.",
-  "msg.legacy_cleaned": "Natanggal ang mga lumang file ng Cellar/FunnyHoney/DotLocal."
+  "msg.legacy_cleaned": "Natanggal ang mga lumang file ng Cellar/FunnyHoney/DotLocal.",
+  "status.checking_release": "Sinusuri ang pinakabagong release...",
+  "status.latest_release": "Pinakabago: {version}",
+  "status.offline_error": "Offline ({error})",
+  "status.installing": "Nag-i-install...",
+  "status.uninstalling": "Nag-a-uninstall...",
+  "label.embedded": "Naka-embed: {version}",
+  "label.configure_launch": "Awtomatikong i-configure ang launcher / shortcuts",
+  "label.remove_data": "Tanggalin ang hachimi/ data folder kapag nag-uninstall",
+  "label.wrapper": "Wrapper: {path}"
 }

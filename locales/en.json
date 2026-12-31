@@ -40,5 +40,14 @@
   "msg.uninstall_ok": "Uninstallation completed successfully.",
   "msg.game_running": "Please close the game before continuing.",
   "msg.no_game_dir": "No game directory selected or detected.",
-  "msg.legacy_cleaned": "Removed legacy Cellar/FunnyHoney/DotLocal files."
+  "msg.legacy_cleaned": "Removed legacy Cellar/FunnyHoney/DotLocal files.",
+  "status.checking_release": "Checking latest release...",
+  "status.latest_release": "Latest: {version}",
+  "status.offline_error": "Offline ({error})",
+  "status.installing": "Installing...",
+  "status.uninstalling": "Uninstalling...",
+  "label.embedded": "Embedded: {version}",
+  "label.configure_launch": "Configure launcher / shortcuts automatically",
+  "label.remove_data": "Remove hachimi/ data folder on uninstall",
+  "label.wrapper": "Wrapper: {path}"
 }

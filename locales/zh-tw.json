@@ -40,5 +40,14 @@
   "msg.uninstall_ok": "解除安裝已成功完成。",
   "msg.game_running": "請先關閉遊戲再繼續。",
   "msg.no_game_dir": "尚未選擇或未偵測到遊戲目錄。",
-  "msg.legacy_cleaned": "已清理舊版 Cellar/FunnyHoney/DotLocal 檔案。"
+  "msg.legacy_cleaned": "已清理舊版 Cellar/FunnyHoney/DotLocal 檔案。",
+  "status.checking_release": "正在檢查最新版本...",
+  "status.latest_release": "最新：{version}",
+  "status.offline_error": "離線（{error}）",
+  "status.installing": "正在安裝...",
+  "status.uninstalling": "正在解除安裝...",
+  "label.embedded": "內建：{version}",
+  "label.configure_launch": "自動設定啟動器 / 捷徑",
+  "label.remove_data": "解除安裝時刪除 hachimi/ 資料夾",
+  "label.wrapper": "包裝腳本：{path}"
 }

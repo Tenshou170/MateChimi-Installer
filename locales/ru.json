@@ -40,5 +40,14 @@
   "msg.uninstall_ok": "Удаление успешно завершено.",
   "msg.game_running": "Закройте игру перед продолжением.",
   "msg.no_game_dir": "Папка игры не выбрана и не найдена.",
-  "msg.legacy_cleaned": "Удалены устаревшие файлы Cellar/FunnyHoney/DotLocal."
+  "msg.legacy_cleaned": "Удалены устаревшие файлы Cellar/FunnyHoney/DotLocal.",
+  "status.checking_release": "Проверка последней версии...",
+  "status.latest_release": "Последняя: {version}",
+  "status.offline_error": "Офлайн ({error})",
+  "status.installing": "Установка...",
+  "status.uninstalling": "Удаление...",
+  "label.embedded": "Встроенная: {version}",
+  "label.configure_launch": "Автоматически настраивать лаунчер / ярлыки",
+  "label.remove_data": "Удалить папку данных hachimi/ при удалении",
+  "label.wrapper": "Обёртка: {path}"
 }

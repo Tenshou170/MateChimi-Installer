@@ -40,5 +40,14 @@
   "msg.uninstall_ok": "Penghapusan berhasil.",
   "msg.game_running": "Tutup game sebelum melanjutkan.",
   "msg.no_game_dir": "Folder game belum dipilih atau tidak ditemukan.",
-  "msg.legacy_cleaned": "File lama Cellar/FunnyHoney/DotLocal telah dibersihkan."
+  "msg.legacy_cleaned": "File lama Cellar/FunnyHoney/DotLocal telah dibersihkan.",
+  "status.checking_release": "Memeriksa rilis terbaru...",
+  "status.latest_release": "Terbaru: {version}",
+  "status.offline_error": "Offline ({error})",
+  "status.installing": "Memasang...",
+  "status.uninstalling": "Menghapus...",
+  "label.embedded": "Tertanam: {version}",
+  "label.configure_launch": "Konfigurasi launcher / pintasan secara otomatis",
+  "label.remove_data": "Hapus folder data hachimi/ saat mencopot",
+  "label.wrapper": "Wrapper: {path}"
 }

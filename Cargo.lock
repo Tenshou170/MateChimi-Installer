@@ -1650,7 +1650,7 @@ dependencies = [
 
 [[package]]
 name = "hachimi_installer"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "blake3",
  "eframe",
@@ -2128,7 +2128,7 @@ dependencies = [
 
 [[package]]
 name = "matechimi_dmm_bridge"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "minhook",
  "windows 0.62.2",
@@ -2136,14 +2136,14 @@ dependencies = [
 
 [[package]]
 name = "matechimi_launcher"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "windows 0.62.2",
 ]
 
 [[package]]
 name = "matechimi_payload"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "windows 0.62.2",
 ]

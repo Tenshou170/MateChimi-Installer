@@ -19,6 +19,13 @@ enum SourceChoice {
     Offline,
 }
 
+#[derive(Clone, Debug)]
+enum ReleaseStatus {
+    Checking,
+    Latest(String),
+    Error(String),
+}
+
 enum WorkerEvent {
     ReleaseChecked(Result<ReleaseInfo, String>),
     InstallDone(Result<backend::InstallReport, String>),
@@ -83,7 +90,7 @@ struct InstallerApp {
     selected_dmm_launchers: Vec<DetectedDmmLauncher>,
 
     latest_release: Option<ReleaseInfo>,
-    release_status: String,
+    release_status: ReleaseStatus,
     busy: bool,
     status_message: String,
     status_is_error: bool,
@@ -130,7 +137,7 @@ impl InstallerApp {
             detected_dmm_launchers,
             pending_dmm_choice: false,
             latest_release: None,
-            release_status: "Checking latest release...".to_owned(),
+            release_status: ReleaseStatus::Checking,
             busy: false,
             status_message: String::new(),
             status_is_error: false,
@@ -161,11 +168,11 @@ impl InstallerApp {
         while let Ok(ev) = self.rx.try_recv() {
             match ev {
                 WorkerEvent::ReleaseChecked(Ok(rel)) => {
-                    self.release_status = format!("Latest: {}", rel.tag_name);
+                    self.release_status = ReleaseStatus::Latest(rel.tag_name.clone());
                     self.latest_release = Some(rel);
                 }
                 WorkerEvent::ReleaseChecked(Err(err)) => {
-                    self.release_status = format!("Offline ({err})");
+                    self.release_status = ReleaseStatus::Error(err);
                     if source::embedded_version().is_some() {
                         self.source_choice = SourceChoice::Offline;
                     }
@@ -240,7 +247,7 @@ impl InstallerApp {
     fn spawn_install(&mut self, launchers: Vec<DetectedDmmLauncher>, source_choice: SourceChoice) {
         self.busy = true;
         self.status_is_error = false;
-        self.status_message = "Installing...".to_owned();
+        self.status_message = tr("status.installing");
 
         let target = self.target;
         let mode = self.mode;
@@ -287,7 +294,7 @@ impl InstallerApp {
         }
         self.busy = true;
         self.status_is_error = false;
-        self.status_message = "Uninstalling...".to_owned();
+        self.status_message = tr("status.uninstalling");
 
         let target = self.target;
         let mode = self.mode;
@@ -659,24 +666,42 @@ impl eframe::App for InstallerApp {
 
                         ui.add_space(4.0);
                         ui.horizontal(|ui| {
+                            let release_text = match &self.release_status {
+                                ReleaseStatus::Checking => tr("status.checking_release"),
+                                ReleaseStatus::Latest(v) => {
+                                    tr_fmt("status.latest_release", &[("version", v)])
+                                }
+                                ReleaseStatus::Error(err) => {
+                                    tr_fmt("status.offline_error", &[("error", err)])
+                                }
+                            };
                             ui.label(
-                                egui::RichText::new(&self.release_status)
+                                egui::RichText::new(release_text)
                                     .size(12.0)
                                     .color(on_surface_variant),
                             );
                             if let Some(emb) = source::embedded_version() {
                                 ui.label(
-                                    egui::RichText::new(format!("  •  Embedded: {emb}"))
-                                        .size(12.0)
-                                        .color(on_surface_variant),
+                                    egui::RichText::new(format!(
+                                        "  •  {}",
+                                        tr_fmt("label.embedded", &[("version", emb)])
+                                    ))
+                                    .size(12.0)
+                                    .color(on_surface_variant),
                                 );
                             }
                         });
 
                         ui.add_space(6.0);
+                        if !self.target.is_proxy() {
+                            ui.add(MaterialCheckbox::new(
+                                &mut self.configure_launch,
+                                tr("label.configure_launch"),
+                            ));
+                        }
                         ui.add(MaterialCheckbox::new(
                             &mut self.remove_data_on_uninstall,
-                            "Remove hachimi/ data folder on uninstall",
+                            tr("label.remove_data"),
                         ));
                     });
             });
@@ -814,7 +839,8 @@ impl eframe::App for InstallerApp {
                             ui.label(tr("post.dmm_wine_body"));
                             ui.monospace(command);
                             if let Some(wp) = wrapper_path {
-                                ui.small(format!("Wrapper: {}", wp.display()));
+                                let path_str = wp.display().to_string();
+                                ui.small(tr_fmt("label.wrapper", &[("path", &path_str)]));
                             }
                             ui.add_space(8.0);
                             ui.horizontal(|ui| {
