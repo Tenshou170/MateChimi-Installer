@@ -5,7 +5,8 @@ use std::time::Duration;
 
 #[allow(dead_code)]
 pub const REPO_PATH: &str = "Tenshou170/MateChimi";
-pub const GITHUB_API_LATEST: &str = "https://api.github.com/repos/Tenshou170/MateChimi/releases/latest";
+pub const GITHUB_API_LATEST: &str =
+    "https://api.github.com/repos/Tenshou170/MateChimi/releases/latest";
 
 #[derive(Clone, Debug)]
 pub struct ReleaseInfo {
@@ -47,12 +48,13 @@ pub fn parse_semver(tag: &str) -> Option<(u64, u64, u64)> {
     Some((major, minor, patch))
 }
 
+pub fn is_version_older(installed: &str, expected: &str) -> Option<bool> {
+    Some(parse_semver(installed)? < parse_semver(expected)?)
+}
+
 /// Returns true only when `embedded` is strictly older than `online`.
 pub fn is_embedded_older(embedded: &str, online: &str) -> bool {
-    match (parse_semver(embedded), parse_semver(online)) {
-        (Some(e), Some(o)) => e < o,
-        _ => false,
-    }
+    is_version_older(embedded, online).unwrap_or(false)
 }
 
 pub fn verify_blake3(data: &[u8], expected_hex: &str) -> bool {
@@ -165,6 +167,9 @@ mod tests {
         assert!(!is_embedded_older("v0.35.0", "v0.35.0"));
         assert!(!is_embedded_older("v0.36.0", "v0.35.0"));
         assert!(!is_embedded_older("unknown", "v0.35.0"));
+        assert_eq!(is_version_older("0.34.1", "v0.35.0"), Some(true));
+        assert_eq!(is_version_older("v0.35.0", "0.35.0"), Some(false));
+        assert_eq!(is_version_older("unknown", "0.35.0"), None);
     }
 
     #[test]

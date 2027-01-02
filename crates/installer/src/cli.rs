@@ -14,6 +14,7 @@ struct CliArgs {
     external_dir: Option<PathBuf>,
     target_file: Option<String>,
     explicit_target: Option<Target>,
+    dmm_launcher: Option<PathBuf>,
     mode: Option<InstallMode>,
     offline: bool,
     sleep_ms: Option<u64>,
@@ -25,9 +26,11 @@ struct CliArgs {
     _post_install: bool,
 }
 
+#[derive(Clone, Copy)]
 enum Command {
     Install,
     Uninstall,
+    Verify,
 }
 
 fn require_next(iter: &mut impl Iterator<Item = String>) -> String {
@@ -48,13 +51,21 @@ impl CliArgs {
             match arg.as_str() {
                 "install" => args.command = Some(Command::Install),
                 "uninstall" => args.command = Some(Command::Uninstall),
+                "verify" => args.command = Some(Command::Verify),
                 "--install-dir" => args.install_dir = Some(PathBuf::from(require_next(&mut iter))),
-                "--external-dir" => args.external_dir = Some(PathBuf::from(require_next(&mut iter))),
+                "--external-dir" => {
+                    args.external_dir = Some(PathBuf::from(require_next(&mut iter)))
+                }
+                "--dmm-launcher" => {
+                    args.dmm_launcher = Some(PathBuf::from(require_next(&mut iter)))
+                }
                 "--target" => args.target_file = Some(require_next(&mut iter)),
                 "--explicit-target" => {
                     let name = require_next(&mut iter).to_ascii_lowercase();
                     args.explicit_target = match name.as_str() {
-                        "unityplayer.dll" | "umamusume.exe" | "dmm" | "dmm_jp" => Some(Target::DmmJp),
+                        "unityplayer.dll" | "umamusume.exe" | "dmm" | "dmm_jp" => {
+                            Some(Target::DmmJp)
+                        }
                         "umamusumeprettyderby_jpn.exe" | "steam_jp" => Some(Target::SteamJp),
                         "umamusumeprettyderby.exe" | "steam_global" => Some(Target::SteamGlobal),
                         "komoeumamusume.exe" | "komoe_tw" | "tw" => Some(Target::KomoeTw),
@@ -117,7 +128,9 @@ fn infer_external_dir_from_target(target_file: Option<&str>) -> Option<PathBuf> 
     None
 }
 
-fn load_launchers_from_conf(conf: &std::collections::HashMap<String, String>) -> Vec<crate::detect::DetectedDmmLauncher> {
+fn load_launchers_from_conf(
+    conf: &std::collections::HashMap<String, String>,
+) -> Vec<crate::detect::DetectedDmmLauncher> {
     use crate::detect::{DetectedDmmLauncher, DmmLauncherKind};
     let Some(raw) = conf.get("dmm_launchers") else {
         return Vec::new();
@@ -127,10 +140,11 @@ fn load_launchers_from_conf(conf: &std::collections::HashMap<String, String>) ->
         .filter(|s| !s.is_empty())
         .map(|s| {
             let p = PathBuf::from(s);
-            let kind = if p
-                .file_name()
-                .is_some_and(|n| n.to_string_lossy().to_ascii_lowercase().contains("fastlauncher"))
-            {
+            let kind = if p.file_name().is_some_and(|n| {
+                n.to_string_lossy()
+                    .to_ascii_lowercase()
+                    .contains("fastlauncher")
+            }) {
                 DmmLauncherKind::FastLauncher
             } else {
                 DmmLauncherKind::GamePlayer
@@ -178,6 +192,9 @@ pub fn run() -> Result<bool, String> {
         .explicit_target
         .or_else(|| detect_target_from_path(&install_dir))
         .unwrap_or(Target::SteamGlobal);
+    if args.dmm_launcher.is_some() && target != Target::DmmJp {
+        return Err("--dmm-launcher is only valid for the DMM JP target.".to_owned());
+    }
 
     let is_custom_external = args.external_dir.is_some();
     let external_dir = args
@@ -188,28 +205,38 @@ pub fn run() -> Result<bool, String> {
     let existing_conf = read_matechimi_conf(&external_dir);
     let mode = args
         .mode
-        .or_else(|| existing_conf.get("mode").and_then(|m| InstallMode::from_cli(m)))
+        .or_else(|| {
+            existing_conf
+                .get("mode")
+                .and_then(|m| InstallMode::from_cli(m))
+        })
         .unwrap_or_else(|| InstallMode::default_for(target));
 
     match command {
         Command::Install => {
             let dll_bytes = resolve_cli_dll(args.offline)?;
             let launchers = if target == Target::DmmJp {
-                let saved = load_launchers_from_conf(&existing_conf);
-                if saved.is_empty() {
-                    detect_dmm_launchers()
+                if let Some(path) = args.dmm_launcher.clone() {
+                    vec![detected_dmm_launcher(path)]
                 } else {
-                    saved
+                    let saved = load_launchers_from_conf(&existing_conf);
+                    if saved.is_empty() {
+                        detect_dmm_launchers()
+                    } else {
+                        saved
+                    }
                 }
             } else {
                 Vec::new()
             };
 
             // Avoid clobbering existing launch options/shortcuts during an in-place
-            // self-update (when MateChimi invokes us with --target <existing dll>).
+            // self-update (when MateChimi invokes us with --target <existing dll>),
+            // unless the caller explicitly passed --dmm-launcher or --external-dir.
             let is_self_update = args.target_file.is_some()
                 && !existing_conf.is_empty()
-                && !is_custom_external;
+                && !is_custom_external
+                && args.dmm_launcher.is_none();
 
             let req = InstallRequest {
                 target,
@@ -226,18 +253,77 @@ pub fn run() -> Result<bool, String> {
             if let PostInstallInfo::SteamLaunchOption {
                 applied: false,
                 command,
-            } = report.post_install
+            } = &report.post_install
             {
-                show_info(&tr("post.steam_title"), &format!("{}\n\n{command}", tr("post.steam_manual")));
+                show_info(
+                    &tr("post.steam_title"),
+                    &format!("{}\n\n{command}", tr("post.steam_manual")),
+                );
+            }
+            match &report.post_install {
+                PostInstallInfo::DmmWindowsShortcut { shortcuts } => {
+                    for shortcut in shortcuts {
+                        println!("{}", shortcut.display());
+                    }
+                }
+                PostInstallInfo::DmmWineGuide { guides } => {
+                    for guide in guides {
+                        println!("{}: {}", guide.title, guide.wrapper_path.display());
+                    }
+                }
+                PostInstallInfo::DmmSetupRequired => {
+                    eprintln!("{}", tr("dmm.setup_required_body"));
+                    #[cfg(target_os = "windows")]
+                    show_info(
+                        &tr("dmm.setup_required_title"),
+                        &tr("dmm.setup_required_body"),
+                    );
+                }
+                _ => {}
             }
         }
         Command::Uninstall => {
             backend::execute_uninstall(target, mode, &install_dir, &external_dir, false)?;
         }
+        Command::Verify => {
+            let report = backend::verify_install(
+                target,
+                mode,
+                &install_dir,
+                &external_dir,
+                source::embedded_version(),
+            )?;
+            if report.is_valid() {
+                println!("{}", tr("msg.verify_ok"));
+                #[cfg(target_os = "windows")]
+                show_info(&tr("app.title"), &tr("msg.verify_ok"));
+            } else {
+                let details = format!("{}\n{}", tr("msg.verify_failed"), report.issues.join("\n"));
+                eprintln!("{details}");
+                return Err(details);
+            }
+        }
     }
 
-    if args.launch_game {
+    if args.launch_game && matches!(command, Command::Install) {
         launch_target_game(target, mode, &install_dir, &external_dir, &args.game_args);
+    }
+
+    fn detected_dmm_launcher(path: PathBuf) -> crate::detect::DetectedDmmLauncher {
+        use crate::detect::{DetectedDmmLauncher, DmmLauncherKind};
+        let kind = if path.file_name().is_some_and(|name| {
+            name.to_string_lossy()
+                .to_ascii_lowercase()
+                .contains("fastlauncher")
+        }) {
+            DmmLauncherKind::FastLauncher
+        } else {
+            DmmLauncherKind::GamePlayer
+        };
+        DetectedDmmLauncher {
+            kind,
+            exe_path: path,
+        }
     }
 
     Ok(true)
@@ -245,7 +331,9 @@ pub fn run() -> Result<bool, String> {
 
 fn resolve_cli_dll(force_offline: bool) -> Result<Vec<u8>, String> {
     if force_offline {
-        if let (Some(emb), Ok(online)) = (source::embedded_version(), source::fetch_latest_release()) {
+        if let (Some(emb), Ok(online)) =
+            (source::embedded_version(), source::fetch_latest_release())
+        {
             if source::is_embedded_older(emb, &online.tag_name) {
                 let body = tr_fmt(
                     "offline.older_body",
@@ -307,7 +395,9 @@ fn launch_target_game(
 
 #[cfg(target_os = "windows")]
 fn confirm_ok_cancel(title: &str, body: &str) -> bool {
-    use windows::Win32::UI::WindowsAndMessaging::{IDOK, MB_ICONINFORMATION, MB_OKCANCEL, MessageBoxW};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        IDOK, MB_ICONINFORMATION, MB_OKCANCEL, MessageBoxW,
+    };
     use windows::core::HSTRING;
     let res = unsafe {
         MessageBoxW(

@@ -76,7 +76,6 @@ pub struct DetectedDmmLauncher {
 #[derive(Clone, Debug, Default)]
 pub struct PeVersionInfo {
     pub product_name: Option<String>,
-    #[allow(dead_code)]
     pub product_version: Option<String>,
 }
 
@@ -202,15 +201,28 @@ fn read_hkcu_string(subkey: &str, value_name: &str) -> Option<String> {
     let subkey_w = HSTRING::from(subkey);
     let value_w = HSTRING::from(value_name);
     let mut hkey = HKEY::default();
-    let status = unsafe { RegOpenKeyExW(HKEY_CURRENT_USER, &subkey_w, Some(0), KEY_READ, &mut hkey) };
+    let status =
+        unsafe { RegOpenKeyExW(HKEY_CURRENT_USER, &subkey_w, Some(0), KEY_READ, &mut hkey) };
     if status.is_err() {
         return None;
     }
 
     let mut size: u32 = 0;
-    let _ = unsafe { RegGetValueW(hkey, None, &value_w, RRF_RT_REG_SZ, None, None, Some(&mut size)) };
+    let _ = unsafe {
+        RegGetValueW(
+            hkey,
+            None,
+            &value_w,
+            RRF_RT_REG_SZ,
+            None,
+            None,
+            Some(&mut size),
+        )
+    };
     if size == 0 {
-        unsafe { let _ = RegCloseKey(hkey); }
+        unsafe {
+            let _ = RegCloseKey(hkey);
+        }
         return None;
     }
 
@@ -226,7 +238,9 @@ fn read_hkcu_string(subkey: &str, value_name: &str) -> Option<String> {
             Some(&mut size),
         )
     };
-    unsafe { let _ = RegCloseKey(hkey); }
+    unsafe {
+        let _ = RegCloseKey(hkey);
+    }
     if status.is_err() {
         return None;
     }
@@ -235,24 +249,18 @@ fn read_hkcu_string(subkey: &str, value_name: &str) -> Option<String> {
 }
 
 pub fn detect_dmm_launchers() -> Vec<DetectedDmmLauncher> {
+    let local = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
+    let roaming = roaming_app_data();
+    let program_files = std::env::var_os("ProgramFiles").map(PathBuf::from);
+    let program_files_x86 = std::env::var_os("ProgramFiles(x86)").map(PathBuf::from);
+    let (candidates_gp, candidates_fl) = dmm_launcher_candidates(
+        local.as_deref(),
+        roaming.as_deref(),
+        program_files.as_deref(),
+        program_files_x86.as_deref(),
+    );
+
     let mut found = Vec::new();
-    let mut candidates_gp = Vec::new();
-    let mut candidates_fl = Vec::new();
-
-    if let Some(local) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
-        candidates_gp.push(local.join("Programs").join("DMMGamePlayer").join("DMMGamePlayer.exe"));
-        candidates_fl.push(local.join("Programs").join("DMMFastLauncher").join("DMMFastLauncher.exe"));
-        candidates_fl.push(local.join("DMMFastLauncher").join("DMMFastLauncher.exe"));
-    }
-    if let Some(pf) = std::env::var_os("ProgramFiles").map(PathBuf::from) {
-        candidates_gp.push(pf.join("DMMGamePlayer").join("DMMGamePlayer.exe"));
-        candidates_fl.push(pf.join("DMMFastLauncher").join("DMMFastLauncher.exe"));
-    }
-    if let Some(pf86) = std::env::var_os("ProgramFiles(x86)").map(PathBuf::from) {
-        candidates_gp.push(pf86.join("DMMGamePlayer").join("DMMGamePlayer.exe"));
-        candidates_fl.push(pf86.join("DMMFastLauncher").join("DMMFastLauncher.exe"));
-    }
-
     if let Some(exe) = candidates_gp.into_iter().find(|p| p.is_file()) {
         found.push(DetectedDmmLauncher {
             kind: DmmLauncherKind::GamePlayer,
@@ -269,12 +277,62 @@ pub fn detect_dmm_launchers() -> Vec<DetectedDmmLauncher> {
     found
 }
 
+fn dmm_launcher_candidates(
+    local: Option<&Path>,
+    roaming: Option<&Path>,
+    program_files: Option<&Path>,
+    program_files_x86: Option<&Path>,
+) -> (Vec<PathBuf>, Vec<PathBuf>) {
+    let mut candidates_gp = Vec::new();
+    let mut candidates_fl = Vec::new();
+
+    if let Some(local) = local {
+        candidates_gp.push(
+            local
+                .join("Programs")
+                .join("DMMGamePlayer")
+                .join("DMMGamePlayer.exe"),
+        );
+        candidates_fl.push(
+            local
+                .join("Programs")
+                .join("DMMFastLauncher")
+                .join("DMMFastLauncher.exe"),
+        );
+        candidates_fl.push(local.join("DMMFastLauncher").join("DMMFastLauncher.exe"));
+    }
+    if let Some(roaming) = roaming {
+        candidates_fl.push(
+            roaming
+                .join("DMMGamePlayerFastLauncher")
+                .join("DMMGamePlayerFastLauncher.exe"),
+        );
+    }
+    for program_files in [program_files, program_files_x86].into_iter().flatten() {
+        candidates_gp.push(
+            program_files
+                .join("DMMGamePlayer")
+                .join("DMMGamePlayer.exe"),
+        );
+        candidates_fl.push(
+            program_files
+                .join("DMMFastLauncher")
+                .join("DMMFastLauncher.exe"),
+        );
+    }
+
+    (candidates_gp, candidates_fl)
+}
+
 fn roaming_app_data() -> Option<PathBuf> {
     #[cfg(target_os = "windows")]
     {
         use windows::Win32::System::Com::CoTaskMemFree;
-        use windows::Win32::UI::Shell::{FOLDERID_RoamingAppData, KF_FLAG_DEFAULT, SHGetKnownFolderPath};
-        let pwstr = unsafe { SHGetKnownFolderPath(&FOLDERID_RoamingAppData, KF_FLAG_DEFAULT, None).ok()? };
+        use windows::Win32::UI::Shell::{
+            FOLDERID_RoamingAppData, KF_FLAG_DEFAULT, SHGetKnownFolderPath,
+        };
+        let pwstr =
+            unsafe { SHGetKnownFolderPath(&FOLDERID_RoamingAppData, KF_FLAG_DEFAULT, None).ok()? };
         let s = unsafe { pwstr.to_string() };
         unsafe { CoTaskMemFree(Some(pwstr.0.cast())) };
         Some(PathBuf::from(s.ok()?))
@@ -319,7 +377,9 @@ pub fn is_process_running(exe_name: &str) -> bool {
                 }
             }
         }
-        unsafe { let _ = CloseHandle(snap); }
+        unsafe {
+            let _ = CloseHandle(snap);
+        }
         found
     }
     #[cfg(not(target_os = "windows"))]
@@ -349,5 +409,20 @@ mod tests {
         assert!(!Target::DmmJp.is_proxy());
         assert!(Target::SteamGlobal.is_proxy());
         assert!(Target::KomoeTw.is_proxy());
+    }
+
+    #[test]
+    fn fast_launcher_candidates_include_standard_roaming_install() {
+        let roaming = Path::new("C:/Users/user/AppData/Roaming");
+        let (_, candidates) = dmm_launcher_candidates(None, Some(roaming), None, None);
+
+        assert_eq!(
+            candidates,
+            vec![
+                roaming
+                    .join("DMMGamePlayerFastLauncher")
+                    .join("DMMGamePlayerFastLauncher.exe")
+            ]
+        );
     }
 }
