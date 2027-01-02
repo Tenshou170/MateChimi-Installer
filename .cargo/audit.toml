@@ -1,0 +1,9 @@
+[advisories]
+ignore = [
+    # Crate: ttf-parser
+    # Warning: unmaintained (`ttf-parser` is unmaintained)
+    # Reason: Required transitively by egui 0.33's font stack through epaint/ab_glyph.
+    # This is an unmaintained notice, not a known security vulnerability; replacing it
+    # requires an upstream egui font-stack migration or a compatible maintained release.
+    "RUSTSEC-2026-0192",
+]
