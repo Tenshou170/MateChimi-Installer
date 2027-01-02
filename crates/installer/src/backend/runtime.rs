@@ -10,7 +10,10 @@ pub fn install_steam_jp(
     std::fs::create_dir_all(external_dir.join("plugins"))
         .map_err(|e| format!("Failed to create external dir: {e}"))?;
 
-    write_atomic(&external_dir.join("plugins").join("hachimi.dll"), hachimi_dll)?;
+    write_atomic(
+        &external_dir.join("plugins").join("hachimi.dll"),
+        hachimi_dll,
+    )?;
     write_runtime_companions(external_dir, false)?;
 
     let cfg = format!(
@@ -30,7 +33,10 @@ pub fn install_dmm_jp(
     std::fs::create_dir_all(external_dir.join("plugins"))
         .map_err(|e| format!("Failed to create external dir: {e}"))?;
 
-    write_atomic(&external_dir.join("plugins").join("hachimi.dll"), hachimi_dll)?;
+    write_atomic(
+        &external_dir.join("plugins").join("hachimi.dll"),
+        hachimi_dll,
+    )?;
     write_runtime_companions(external_dir, true)?;
 
     let launcher_list = launchers
@@ -55,6 +61,8 @@ pub fn uninstall(external_dir: &Path) -> Result<(), String> {
         "matechimi_dmm_bridge.dll",
         "matechimi.conf",
         "launch_matechimi.sh",
+        "launch_matechimi_game_player.sh",
+        "launch_matechimi_fast_launcher.sh",
     ] {
         let p = external_dir.join(rel);
         if p.is_file() {

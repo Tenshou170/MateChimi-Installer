@@ -13,7 +13,10 @@ pub fn install_dmm_static(
     launchers: &[DetectedDmmLauncher],
 ) -> Result<(), String> {
     if !game_dir.is_dir() {
-        return Err(format!("Game directory does not exist: {}", game_dir.display()));
+        return Err(format!(
+            "Game directory does not exist: {}",
+            game_dir.display()
+        ));
     }
 
     std::fs::create_dir_all(external_dir.join("plugins"))
@@ -27,7 +30,10 @@ pub fn install_dmm_static(
         }
     }
 
-    write_atomic(&external_dir.join("plugins").join("hachimi.dll"), hachimi_dll)?;
+    write_atomic(
+        &external_dir.join("plugins").join("hachimi.dll"),
+        hachimi_dll,
+    )?;
     runtime::write_runtime_companions(external_dir, true)?;
 
     let launcher_list = launchers
@@ -107,7 +113,10 @@ fn unpack_file_with_backup(game_dir: &Path, file_path: &Path) -> Result<Option<S
     if let Err(e) = std::fs::rename(&tmp_out, file_path) {
         let _ = std::fs::rename(&backup_path, file_path);
         let _ = std::fs::remove_file(&tmp_out);
-        return Err(format!("Failed to install unpacked {}: {e}", file_path.display()));
+        return Err(format!(
+            "Failed to install unpacked {}: {e}",
+            file_path.display()
+        ));
     }
     let rel = file_path
         .strip_prefix(game_dir)
