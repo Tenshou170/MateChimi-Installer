@@ -1,0 +1,19 @@
+[alias]
+# Aliases for Windows host
+# xbuild   = "build --release -p hachimi_installer"
+# xcheck   = "check --release -p hachimi_installer"
+# xclippy  = "clippy --target x86_64-pc-windows-msvc -p hachimi_installer -- -D warnings"
+# xtest    = "test --target x86_64-pc-windows-msvc -p hachimi_installer --no-run"
+# xwbuild  = "build --release --workspace"
+# xwcheck  = "check --release --workspace"
+# xwclippy = "clippy --release --workspace --target x86_64-pc-windows-msvc -- -D warnings"
+
+# Aliases for Linux/macOS host (cross-compiling Windows using cargo-xwin)
+xbuild   = "xwin build --release --target x86_64-pc-windows-msvc -p hachimi_installer"
+xcheck   = "xwin check --release --target x86_64-pc-windows-msvc -p hachimi_installer"
+xclippy  = "xwin clippy --target x86_64-pc-windows-msvc -p hachimi_installer -- -D warnings"
+xtest    = "xwin test --target x86_64-pc-windows-msvc -p hachimi_installer --no-run"
+
+xwbuild  = "xwin build --release --workspace --target x86_64-pc-windows-msvc"
+xwcheck  = "xwin check --release --workspace --target x86_64-pc-windows-msvc"
+xwclippy = "xwin clippy --release --workspace --target x86_64-pc-windows-msvc -- -D warnings"
