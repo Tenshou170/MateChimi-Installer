@@ -9,7 +9,7 @@ default-members = ["crates/installer"]
 resolver = "2"
 
 [workspace.package]
-version = "1.0.1"
+version = "1.1.0"
 edition = "2024"
 license = "AGPL-3.0-only"
 authors = ["Tenshou170 and contributors"]
@@ -18,7 +18,7 @@ authors = ["Tenshou170 and contributors"]
 blake3 = "1.8"
 eframe = { version = "0.33", default-features = false, features = ["default_fonts", "glow"] }
 egui = "0.33"
-egui-material3 = { git = "https://github.com/Tenshou170/egui-material3", rev = "497c80413553dc8adacf3d858ecd9c48e9950f47" }
+egui-material3 = { git = "https://github.com/Tenshou170/egui-material3", branch = "main" }
 image = { version = "0.25", default-features = false, features = ["png"] }
 material-colors = "0.4"
 minhook = "0.5"
