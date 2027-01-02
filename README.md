@@ -22,6 +22,12 @@ Drops legacy **Cellar (`apphelp.dll`)**, **DotLocal (`DevOverrideEnable`)**, and
 | **JP Steam (`3564400`)** | Runtime (`launcher` + `payload`, zero game files modified) | — |
 | **JP DMM** | Runtime (`dmm-bridge` + `payload`, zero game files modified) | Static unpack (`Senbei` + `X.old` mask) |
 
+Proxy installs preserve any pre-existing non-MateChimi root
+`cri_mana_vpx.dll` and existing `steam_appid.txt` as `.matechimi.bak`
+sidecars and restore them during uninstall. The DMM Fast Launcher detector
+also checks its standard `%APPDATA%\DMMGamePlayerFastLauncher` install
+location.
+
 ## Building
 
 ```sh
@@ -33,6 +39,20 @@ cargo xwin test --target x86_64-pc-windows-msvc -p hachimi_installer --no-run
 ```
 
 To embed offline payloads, place `hachimi.dll` (and optionally `matechimi_launcher.exe`, `matechimi_payload.dll`, `matechimi_dmm_bridge.dll`) in the repo root and build with `--features compress_bin`.
+
+The GUI's **Verify** action checks installed files and configuration, and
+compares the installed mod DLL's product version with the latest release (or
+the embedded version when offline). It reports DLLs that are outdated or whose
+version cannot be read. The CLI compares against its embedded version when
+available. Rerun **Install / Repair** to restore missing runtime files, update
+an outdated DLL, or regenerate launch configuration. The CLI supports the
+same check with
+`hachimi_installer.exe verify --install-dir <game-dir> [--external-dir <dir>]`.
+For a DMM install outside the detected locations, provide
+`--dmm-launcher <path-to-exe>` during installation or select the executable in
+the GUI. On Wine/Proton, generated DMM wrappers honor an existing `WINEPREFIX`,
+otherwise use `${STEAM_COMPAT_DATA_PATH}/pfx` when available, and finally fall
+back to `~/.wine`; set `WINE` to override the Wine executable.
 
 ## License
 
